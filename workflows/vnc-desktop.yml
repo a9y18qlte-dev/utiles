@@ -1,0 +1,27 @@
+name: vm-ssh
+on: workflow_dispatch
+jobs:
+  shell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Limpieza e instalacion
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          sudo apt-get update
+          sudo apt-get install -y xfce4 tigervnc-standalone-server dbus-x11 tmate
+      - name: Escritorio VNC
+        run: |
+          mkdir -p ~/.vnc
+          vncserver :1 -geometry 1280x720 -depth 24 -localhost yes -SecurityTypes None
+          ss -ltn | grep 5901 && echo "VNC en localhost:5901"
+      - name: Terminal SSH (tmate manual)
+        run: |
+          tmate -S /tmp/tmate.sock new-session -d
+          tmate -S /tmp/tmate.sock wait tmate-ready
+          echo "===== CONEXION SSH ====="
+          tmate -S /tmp/tmate.sock display -p '#{tmate_ssh}'
+          echo "===== URL WEB ====="
+          tmate -S /tmp/tmate.sock display -p '#{tmate_web}'
+          echo "Tunel VNC: ssh -L 5901:localhost:5901 usuario@host"
+          while true; do sleep 60; done
