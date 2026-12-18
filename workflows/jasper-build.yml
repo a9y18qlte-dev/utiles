@@ -1,0 +1,21 @@
+name: jasper-build
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Arakuma-Studio/JasperEngine
+          submodules: recursive
+      - name: Dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build build-essential python3 \
+            libgl1-mesa-dev libx11-dev libxrandr-dev libxi-dev libxcursor-dev \
+            libxinerama-dev libwayland-dev libxkbcommon-dev libdbus-1-dev nasm
+      - name: Configurar
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - name: Compilar
+        run: cmake --build build -j$(nproc) 2>&1 | tail -60
